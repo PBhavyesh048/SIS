@@ -1,0 +1,10 @@
+#sis-workspace:not([hidden]),#sis-auth,#sis-selection,#sis-overlay{display:contents}
+#sis-progress{margin:auto;width:min(440px,90%);background:white;border:1px solid var(--line);border-radius:7px;padding:30px}
+#sis-progress span,#sis-progress a{font-weight:bold;color:var(--green)}
+#sis-progress h2{font:normal 28px Georgia,serif;margin:12px 0}
+#sis-progress progress{accent-color:var(--green);width:100%}
+#sis-progress p{font-size:14px;margin:10px 0 24px}
+#sections [hidden]{display:none!important}
+#accountMenu{cursor:pointer}
+#accountMenu:hover{text-decoration:underline}
+@media(max-width:420px){#userMode{white-space:normal;overflow-wrap:anywhere;text-align:right}}

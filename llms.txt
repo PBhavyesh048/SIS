@@ -1,0 +1,5 @@
+# Smart Automatic Irrigation System
+> MN / 4Hs · GTU Design Thinking · Group G12
+
+This educational demonstration models irrigation with a stationary potted plant.
+Readings and actuator states are simulated. There are no public content routes for indexing.
