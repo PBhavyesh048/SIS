@@ -1,0 +1,265 @@
+Option Explicit
+' SIS | Run main once in SOLIDWORKS with a default Part template.
+' Creates two unsaved parts at their common assembly coordinates.
+' Values below are in mm. Set CheckVolumes = False for hand edits.
+' For linked changes edit the Python design table and regenerate this file.
+Private Const CheckVolumes As Boolean = True
+Private appS As Object, doc As Object, skMgr As Object, fm As Object, mu As Object
+Private bases(0 To 2) As Object, signs(0 To 2) As Double
+Private savedPlanes As Collection
+Private stage As String
+
+Public Sub main()
+    Dim msg As String
+    On Error GoTo failed
+    Set appS = Application.SldWorks
+    Set mu = appS.GetMathUtility
+    BuildTray
+    BuildCover
+    MsgBox "Body and lid created in two new part windows. Save each as SLDPRT.", vbInformation
+    Exit Sub
+failed:
+    msg = Err.Description
+    On Error Resume Next
+    skMgr.AddToDB = False
+    MsgBox "Stopped at " & stage & vbCrLf & msg, vbExclamation, "SIS enclosure"
+End Sub
+
+Private Sub Require(ByVal ok As Boolean, ByVal why As String)
+    If Not ok Then Err.Raise vbObjectError + 188, "SIS", why
+End Sub
+
+Private Sub StartPart(ByVal opName As String)
+    Dim ft As Object, rp As Object, tr As Object, a As Variant, i As Long
+    Dim templatePath As String
+    stage = opName & " - template"
+    templatePath = appS.GetUserPreferenceStringValue(8)
+    If Len(templatePath) = 0 Then Err.Raise 5, , "Choose a default part template."
+    Set doc = appS.NewDocument(templatePath, 0, 0#, 0#)
+    If doc Is Nothing Then Err.Raise 5, , "Set the default part template first."
+    Set skMgr = doc.SketchManager
+    Set fm = doc.FeatureManager
+    Set savedPlanes = New Collection
+    For i = 0 To 2
+        Set bases(i) = Nothing
+    Next i
+    Set ft = doc.FirstFeature
+    Do While Not ft Is Nothing
+        If ft.GetTypeName2 = "RefPlane" Then
+            Set rp = ft.GetSpecificFeature2
+            Set tr = rp.Transform
+            a = tr.ArrayData
+            For i = 0 To 2
+                If Abs(a(6 + i)) > 0.999999 And Abs(a(9 + i)) < 0.00000001 Then
+                    If bases(i) Is Nothing Then
+                        Set bases(i) = ft
+                        signs(i) = Sgn(a(6 + i))
+                    End If
+                End If
+            Next i
+        End If
+        Set ft = ft.GetNextFeature
+    Loop
+    For i = 0 To 2
+        If bases(i) Is Nothing Then Err.Raise 5, , "Missing default origin plane."
+    Next i
+End Sub
+
+Private Function MostRecent(ByVal kind As String) As Object
+    Dim f As Object
+    Set f = doc.FirstFeature
+    Do While Not f Is Nothing
+        If f.GetTypeName2 = kind Then Set MostRecent = f
+        Set f = f.GetNextFeature
+    Loop
+End Function
+
+Private Function PlaneAt(ByVal ax As Long, ByVal mm As Double) As Object
+    Dim key As String, f As Object, rp As Object, mode As Long, ary As Variant
+    If Abs(mm) < 0.000001 Then
+        Set PlaneAt = bases(ax)
+        Exit Function
+    End If
+    key = "P" & CStr(ax) & "_" & CStr(CLng(mm * 100000#))
+    On Error Resume Next
+    Set f = savedPlanes.Item(key)
+    On Error GoTo 0
+    If f Is Nothing Then
+        doc.ClearSelection2 True
+        Require bases(ax).Select2(False, 0), "Origin plane selection failed."
+        mode = 8
+        If mm * signs(ax) < 0 Then mode = 264
+        Set rp = fm.InsertRefPlane(mode, Abs(mm) / 1000#, 0, 0#, 0, 0#)
+        If rp Is Nothing Then Err.Raise 5, , "Offset plane creation failed."
+        ary = rp.Transform.ArrayData
+        Require Abs(ary(9 + ax) * 1000# - mm) < 0.0001, "Offset direction mismatch."
+        Set f = MostRecent("RefPlane")
+        f.Name = "Datum_" & key
+        savedPlanes.Add f, key
+        doc.ClearSelection2 True
+        If f.Select2(False, 0) Then doc.BlankRefGeom
+    End If
+    Set PlaneAt = f
+End Function
+
+Private Function LocalPoint(ByVal tr As Object, ByVal ax As Long, ByVal lo As Double, ByVal u As Double, ByVal v As Double) As Variant
+    Dim q(0 To 2) As Double, data As Variant, pt As Object
+    q(ax) = lo / 1000#
+    If ax = 0 Then
+        q(1) = u / 1000#
+    Else
+        q(0) = u / 1000#
+    End If
+    If ax = 2 Then
+        q(1) = v / 1000#
+    Else
+        q(2) = v / 1000#
+    End If
+    data = q
+    Set pt = mu.CreatePoint(data)
+    Set pt = pt.MultiplyTransform(tr)
+    LocalPoint = pt.ArrayData
+End Function
+
+' ax 0/1/2 = X/Y/Z. lo and hi are absolute start and end stations.
+' dia > 0 uses a centre, otherwise xy contains a closed polygon without repeat.
+Private Sub MakeOp(ByVal opName As String, ByVal ax As Long, ByVal lo As Double, ByVal hi As Double, ByVal isCut As Boolean, ByVal dia As Double, ByVal xy As Variant, ByVal target As Double)
+    Dim pl As Object, sk As Object, tr As Object, feat As Object, seg As Object
+    Dim sf As Object, i As Long, j As Long, a As Variant, b As Variant
+    Dim dep As Double, rev As Boolean, solids As Variant, mass As Variant, body As Object
+    stage = opName
+    Set pl = PlaneAt(ax, lo)
+    doc.ClearSelection2 True
+    Require pl.Select2(False, 0), "Sketch support selection failed."
+    skMgr.InsertSketch True
+    Set sk = skMgr.ActiveSketch
+    Set tr = sk.ModelToSketchTransform
+    a = LocalPoint(tr, ax, lo, 0#, 0#)
+    b = LocalPoint(tr, ax, lo + 1#, 0#, 0#)
+    Require Abs(a(2)) < 0.0000001, "Sketch datum mismatch."
+    rev = (b(2) < a(2))
+    skMgr.AddToDB = True
+    If dia > 0# Then
+        a = LocalPoint(tr, ax, lo, xy(0), xy(1))
+        Set seg = skMgr.CreateCircleByRadius(a(0), a(1), 0#, dia / 2000#)
+    Else
+        For i = 0 To UBound(xy) Step 2
+            j = (i + 2) Mod (UBound(xy) + 1)
+            a = LocalPoint(tr, ax, lo, xy(i), xy(i + 1))
+            b = LocalPoint(tr, ax, lo, xy(j), xy(j + 1))
+            Set seg = skMgr.CreateLine(a(0), a(1), 0#, b(0), b(1), 0#)
+        Next i
+    End If
+    skMgr.AddToDB = False
+    doc.ClearSelection2 True
+    skMgr.InsertSketch True
+    Set sf = MostRecent("ProfileFeature")
+    doc.ClearSelection2 True
+    Require sf.Select2(False, 0), "Could not select sketch."
+    dep = (hi - lo) / 1000#
+    If isCut Then
+        Set feat = fm.FeatureCut4(True, False, Not rev, 0, 0, dep, 0#, _
+            False, False, False, False, 0#, 0#, False, False, False, False, _
+            False, True, True, False, False, False, 0, 0#, False, False)
+    Else
+        Set feat = fm.FeatureExtrusion3(True, False, rev, 0, 0, dep, 0#, _
+            False, False, False, False, 0#, 0#, False, False, False, False, _
+            True, True, True, 0, 0#, False)
+    End If
+    If feat Is Nothing Then Err.Raise 5, , "Extrusion failed. Check the profile."
+    feat.Name = opName
+    doc.ClearSelection2 True
+    If CheckVolumes Then
+        solids = doc.GetBodies2(0, False)
+        Require IsArray(solids), "No solid."
+        Require UBound(solids) = 0, "Expected one connected solid."
+        Set body = solids(0)
+        mass = body.GetMassProperties(1#)
+        Require Abs(mass(3) * 1000000000# - target) < 0.1, "Volume check failed."
+    End If
+End Sub
+
+Private Sub FinishPart()
+    doc.ForceRebuild3 False
+    doc.ShowNamedView2 "*Isometric", 7
+    doc.ViewZoomtofit2
+End Sub
+
+Private Sub BuildTray()
+    StartPart "Tray"
+    MakeOp "Tray_01_Outside_leg", 2, 0#, 36#, False, 0#, Array(2.5#, 0#, 172.5#, 0#, 175#, 2.5#, 175#, 82.5#, 172.5#, 85#, 2.5#, 85#, 0#, 82.5#, 0#, 2.5#), 535050#
+    MakeOp "Tray_02_Rim_bridge", 2, 36#, 73#, False, 0#, Array(2.5#, 0#, 172.5#, 0#, 175#, 2.5#, 175#, 82.5#, 172.5#, 85#, 105#, 85#, 105#, 151.5#, 102.5#, 154#, 2.5#, 154#, 0#, 151.5#, 0#, 2.5#), 1352911.875#
+    MakeOp "Tray_03_Lower_cavity", 2, 2.5#, 38.6#, True, 0#, Array(3.964466094#, 2.5#, 171.035533906#, 2.5#, 172.5#, 3.964466094#, 172.5#, 81.035533906#, 171.035533906#, 82.5#, 3.964466094#, 82.5#, 2.5#, 81.035533906#, 2.5#, 3.964466094#), 862106.719519917#
+    MakeOp "Tray_04_Upper_cavity", 2, 38.5#, 73.1#, True, 0#, Array(3.964466094#, 2.5#, 171.035533906#, 2.5#, 172.5#, 3.964466094#, 172.5#, 81.035533906#, 171.035533906#, 82.5#, 102.5#, 82.5#, 102.5#, 150.035533906#, 101.035533906#, 151.5#, 3.964466094#, 151.5#, 2.5#, 150.035533906#, 2.5#, 3.964466094#), 156401.267593861#
+    MakeOp "Tray_05_Rim_return", 0, 50#, 64#, False, 0#, Array(110#, 36#, 110#, 15#, 111#, 14#, 114#, 14#, 115#, 15#, 115#, 32#, 119#, 36#), 158039.267593861#
+    MakeOp "Tray_06_Rim_return", 0, 83#, 97#, False, 0#, Array(110#, 36#, 110#, 15#, 111#, 14#, 114#, 14#, 115#, 15#, 115#, 32#, 119#, 36#), 159677.267593862#
+    MakeOp "Tray_07_Internal_keeper", 0, 25#, 39#, False, 0#, Array(2.5#, 69.8#, 3.5#, 68.6#, 3.5#, 63.4#, 2.5#, 62.4#), 159765.467593861#
+    MakeOp "Tray_08_Internal_keeper", 0, 136#, 150#, False, 0#, Array(2.5#, 69.8#, 3.5#, 68.6#, 3.5#, 63.4#, 2.5#, 62.4#), 159853.667593862#
+    MakeOp "Tray_09_Internal_keeper", 0, 77#, 91#, False, 0#, Array(151.5#, 69.8#, 150.5#, 68.6#, 150.5#, 63.4#, 151.5#, 62.4#), 159941.867593861#
+    MakeOp "Tray_10_Internal_keeper", 0, 136#, 150#, False, 0#, Array(82.5#, 69.8#, 81.5#, 68.6#, 81.5#, 63.4#, 82.5#, 62.4#), 160030.067593862#
+    MakeOp "Tray_11_Left_rocker", 0, -0.1#, 2.6#, True, 20#, Array(62#, 54#), 159244.669430464#
+    MakeOp "Tray_12_Axial_intake", 0, 172.4#, 175.1#, True, 10#, Array(57#, 52#), 159048.319889614#
+    MakeOp "Tray_13_Forward_outlet", 1, 82.4#, 85.1#, True, 10#, Array(157.3#, 52#), 158851.970348766#
+    MakeOp "Tray_14_Probe_cable", 2, 56.9#, 59.9#, True, 0#, Array(46.5#, 151.4#, 51.5#, 151.4#, 51.5#, 154.1#, 46.5#, 154.1#), 158814.470348766#
+    MakeOp "Tray_15_Pack_end_stop", 2, 2.5#, 15.5#, False, 0#, Array(72#, 3.5#, 74#, 3.5#, 74#, 15.5#, 72#, 15.5#), 159126.470348765#
+    MakeOp "Tray_16_Pack_end_stop", 2, 2.5#, 15.5#, False, 0#, Array(72#, 30.5#, 74#, 30.5#, 74#, 42.5#, 72#, 42.5#), 159438.470348765#
+    MakeOp "Tray_17_Pack_side_stop", 2, 2.5#, 15.5#, False, 0#, Array(4.5#, 43.5#, 18.5#, 43.5#, 18.5#, 45.5#, 4.5#, 45.5#), 159802.470348765#
+    MakeOp "Tray_18_Pack_side_stop", 2, 2.5#, 15.5#, False, 0#, Array(56#, 43.5#, 70#, 43.5#, 70#, 45.5#, 56#, 45.5#), 160166.470348765#
+    MakeOp "Tray_19_Buck_pedestal", 2, 2.5#, 6.5#, False, 6#, Array(16.5#, 72.5#), 160279.567684294#
+    MakeOp "Tray_20_Buck_pilot", 2, 2.9#, 6.6#, True, 1.9#, Array(16.5#, 72.5#), 160269.360649763#
+    MakeOp "Tray_21_Buck_pedestal", 2, 2.5#, 6.5#, False, 6#, Array(44.5#, 58.5#), 160382.457985292#
+    MakeOp "Tray_22_Buck_pilot", 2, 2.9#, 6.6#, True, 1.9#, Array(44.5#, 58.5#), 160372.250950761#
+    MakeOp "Tray_23_Comparator_pedestal", 2, 38.5#, 42.5#, False, 6#, Array(44.5#, 108#), 160485.34828629#
+    MakeOp "Tray_24_Comparator_pilot", 2, 38.9#, 42.6#, True, 1.9#, Array(44.5#, 108#), 160475.141251759#
+    MakeOp "Tray_25_Buzzer_pedestal", 2, 38.5#, 42.5#, False, 6#, Array(68.8#, 136.25#), 160588.238587288#
+    MakeOp "Tray_26_Buzzer_pilot", 2, 38.9#, 42.6#, True, 1.9#, Array(68.8#, 136.25#), 160578.031552756#
+    MakeOp "Tray_27_Comparator_rest", 2, 38.5#, 42.5#, False, 0#, Array(27#, 101#, 30#, 101#, 30#, 103.2#, 27#, 103.2#), 160604.431552756#
+    MakeOp "Tray_28_Comparator_rest", 2, 38.5#, 42.5#, False, 0#, Array(50#, 101#, 53#, 101#, 53#, 103.2#, 50#, 103.2#), 160630.831552756#
+    MakeOp "Tray_29_Comparator_guide", 2, 38.5#, 44.9#, False, 0#, Array(33#, 97.4#, 46#, 97.4#, 46#, 99#, 33#, 99#), 160763.951552756#
+    MakeOp "Tray_30_Comparator_guide", 2, 38.5#, 44.9#, False, 0#, Array(33#, 117#, 46#, 117#, 46#, 118.6#, 33#, 118.6#), 160897.071552756#
+    MakeOp "Tray_31_Buzzer_rest", 2, 38.5#, 42.5#, False, 0#, Array(55#, 131#, 58#, 131#, 58#, 133.2#, 55#, 133.2#), 160923.471552756#
+    MakeOp "Tray_32_Buzzer_rest", 2, 38.5#, 42.5#, False, 0#, Array(79#, 131#, 82#, 131#, 82#, 133.2#, 79#, 133.2#), 160949.871552756#
+    MakeOp "Tray_33_Buzzer_guide", 2, 38.5#, 44.9#, False, 0#, Array(61#, 127.4#, 74#, 127.4#, 74#, 129#, 61#, 129#), 161082.991552756#
+    MakeOp "Tray_34_Buzzer_guide", 2, 38.5#, 44.9#, False, 0#, Array(61#, 143.5#, 74#, 143.5#, 74#, 145.1#, 61#, 145.1#), 161216.111552756#
+    MakeOp "Tray_35_ESP_bridge", 2, 2.5#, 31.5#, False, 0#, Array(85#, 10.8#, 101#, 10.8#, 101#, 14.8#, 85#, 14.8#), 163072.111552757#
+    MakeOp "Tray_36_ESP_bridge", 2, 2.5#, 31.5#, False, 0#, Array(85#, 58.2#, 101#, 58.2#, 101#, 62.2#, 85#, 62.2#), 164928.111552756#
+    MakeOp "Tray_37_ESP_side_fence", 2, 2.5#, 34.5#, False, 0#, Array(76#, 12#, 78#, 12#, 78#, 20#, 76#, 20#), 165440.111552756#
+    MakeOp "Tray_38_ESP_side_fence", 2, 2.5#, 34.5#, False, 0#, Array(76#, 53#, 78#, 53#, 78#, 61#, 76#, 61#), 165952.111552756#
+    MakeOp "Tray_39_ESP_side_fence", 2, 2.5#, 34.5#, False, 0#, Array(108#, 12#, 110#, 12#, 110#, 20#, 108#, 20#), 166464.111552756#
+    MakeOp "Tray_40_ESP_side_fence", 2, 2.5#, 34.5#, False, 0#, Array(108#, 53#, 110#, 53#, 110#, 61#, 108#, 61#), 166976.111552756#
+    MakeOp "Tray_41_ESP_end_stop", 2, 2.5#, 34.3#, False, 0#, Array(83#, 6#, 87#, 6#, 87#, 8#, 83#, 8#), 167230.511552756#
+    MakeOp "Tray_42_ESP_end_stop", 2, 2.5#, 34.3#, False, 0#, Array(99#, 6#, 103#, 6#, 103#, 8#, 99#, 8#), 167484.911552756#
+    MakeOp "Tray_43_ESP_end_stop", 2, 2.5#, 34.3#, False, 0#, Array(83#, 65#, 87#, 65#, 87#, 67#, 83#, 67#), 167739.311552755#
+    MakeOp "Tray_44_ESP_end_stop", 2, 2.5#, 34.3#, False, 0#, Array(99#, 65#, 103#, 65#, 103#, 67#, 99#, 67#), 167993.711552756#
+    MakeOp "Tray_45_Relay_shelf", 2, 2.5#, 6.5#, False, 0#, Array(121#, 9#, 158#, 9#, 158#, 10.6#, 121#, 10.6#), 168230.511552757#
+    MakeOp "Tray_46_Relay_guide", 2, 2.5#, 9.5#, False, 0#, Array(122#, 6.4#, 157#, 6.4#, 157#, 8#, 122#, 8#), 168622.511552756#
+    MakeOp "Tray_47_Relay_shelf", 2, 2.5#, 6.5#, False, 0#, Array(121#, 24.9#, 158#, 24.9#, 158#, 26.5#, 121#, 26.5#), 168859.311552756#
+    MakeOp "Tray_48_Relay_guide", 2, 2.5#, 9.5#, False, 0#, Array(122#, 27.5#, 157#, 27.5#, 157#, 29.1#, 122#, 29.1#), 169251.311552757#
+    MakeOp "Tray_49_Relay_toe", 2, 2.5#, 8#, False, 0#, Array(116.4#, 13#, 118#, 13#, 118#, 22.5#, 116.4#, 22.5#), 169334.911552756#
+    MakeOp "Tray_50_Relay_toe", 2, 2.5#, 8#, False, 0#, Array(161#, 13#, 162.6#, 13#, 162.6#, 22.5#, 161#, 22.5#), 169418.511552757#
+    MakeOp "Tray_51_Bay_web", 2, 2.5#, 64#, False, 0#, Array(110#, 34#, 112.5#, 34#, 112.5#, 82.5#, 110#, 82.5#), 176875.386552756#
+    MakeOp "Tray_52_Bay_sill", 2, 2.5#, 64#, False, 0#, Array(112.5#, 34#, 172.5#, 34#, 172.5#, 36.5#, 112.5#, 36.5#), 186100.386552757#
+    MakeOp "Tray_53_Pump_saddle", 2, 2.5#, 52#, False, 0#, Array(146.55#, 42#, 151.55#, 42#, 151.55#, 72#, 146.55#, 72#), 193525.386552756#
+    MakeOp "Tray_54_Saddle_seat", 0, 146.45#, 151.65#, True, 24.8#, Array(57#, 52.4#), 192367.349733222#
+    MakeOp "Tray_55_Pump_saddle", 2, 2.5#, 52#, False, 0#, Array(123#, 47.2#, 128#, 47.2#, 128#, 71.5#, 123#, 71.5#), 198381.599733223#
+    MakeOp "Tray_56_Saddle_seat", 0, 122.9#, 128.1#, True, 23.8#, Array(57#, 52.4#), 197360.949138303#
+    MakeOp "Tray_57_Servo_plinth", 2, 38.5#, 42.5#, False, 0#, Array(16.9#, 128.5#, 37.1#, 128.5#, 37.1#, 150#, 16.9#, 150#), 199098.149138302#
+    MakeOp "Tray_58_Servo_cleat", 2, 38.5#, 54.4#, False, 0#, Array(11.7#, 145.25#, 15.7#, 145.25#, 15.7#, 151.5#, 11.7#, 151.5#), 199495.649138303#
+    MakeOp "Tray_59_Servo_screw_pilot", 1, 145.15#, 149.65#, True, 1.55#, Array(13.7#, 48.4#), 199487.346694317#
+    MakeOp "Tray_60_Servo_cleat", 2, 38.5#, 54.4#, False, 0#, Array(38.3#, 145.25#, 42.3#, 145.25#, 42.3#, 151.5#, 38.3#, 151.5#), 199884.846694317#
+    MakeOp "Tray_61_Servo_screw_pilot", 1, 145.15#, 149.65#, True, 1.55#, Array(40.3#, 48.4#), 199876.544250332#
+    MakeOp "Tray_62_Servo_boss", 1, 150.5#, 154.1#, True, 13.8#, Array(32#, 48.4#), 199500.344448837#
+    FinishPart
+End Sub
+
+Private Sub BuildCover()
+    StartPart "Cover"
+    MakeOp "Cover_01_Lid_skin", 2, 73#, 75.5#, False, 0#, Array(2.5#, 0#, 172.5#, 0#, 175#, 2.5#, 175#, 82.5#, 172.5#, 85#, 105#, 85#, 105#, 151.5#, 102.5#, 154#, 2.5#, 154#, 0#, 151.5#, 0#, 2.5#), 55260.9375#
+    MakeOp "Cover_02_Lip_stock", 2, 70.4#, 73#, False, 0#, Array(4.140202025#, 2.8#, 170.859797975#, 2.8#, 172.2#, 4.140202025#, 172.2#, 80.859797975#, 170.859797975#, 82.2#, 102.2#, 82.2#, 102.2#, 149.859797975#, 100.859797975#, 151.2#, 4.140202025#, 151.2#, 2.8#, 149.859797975#, 2.8#, 4.140202025#), 108052.558580453#
+    MakeOp "Cover_03_Lip_centre", 2, 70.3#, 73#, True, 0#, Array(5.077460326#, 4.4#, 169.922539674#, 4.4#, 170.6#, 5.077460326#, 170.6#, 79.922539674#, 169.922539674#, 80.6#, 100.6#, 80.6#, 100.6#, 148.922539674#, 99.922539674#, 149.6#, 5.077460326#, 149.6#, 4.4#, 148.922539674#, 4.4#, 5.077460326#), 57869.717771655#
+    MakeOp "Cover_04_Flex_latch", 0, 26#, 38#, False, 0#, Array(3.8#, 73#, 3.8#, 63.4#, 3.1#, 61.9#, 3.8#, 60.5#, 5.05#, 60.5#, 5.05#, 73#), 58050.677771655#
+    MakeOp "Cover_05_Flex_latch", 0, 137#, 149#, False, 0#, Array(3.8#, 73#, 3.8#, 63.4#, 3.1#, 61.9#, 3.8#, 60.5#, 5.05#, 60.5#, 5.05#, 73#), 58231.637771655#
+    MakeOp "Cover_06_Flex_latch", 0, 78#, 90#, False, 0#, Array(150.2#, 73#, 150.2#, 63.4#, 150.9#, 61.9#, 150.2#, 60.5#, 148.95#, 60.5#, 148.95#, 73#), 58412.597771655#
+    MakeOp "Cover_07_Flex_latch", 0, 137#, 149#, False, 0#, Array(81.2#, 73#, 81.2#, 63.4#, 81.9#, 61.9#, 81.2#, 60.5#, 79.95#, 60.5#, 79.95#, 73#), 58593.557771655#
+    FinishPart
+End Sub
