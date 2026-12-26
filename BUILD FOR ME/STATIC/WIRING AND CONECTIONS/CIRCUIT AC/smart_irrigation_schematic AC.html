@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Irrigation System - Schematic Circuit Diagram</title>
+<meta name="description" content="Schematic circuit diagram of the Smart Automatic Irrigation System: ESP32, LM2596S-ADJ, 2S1P 18650 pack, relay, pump, SG90, soil sensor and buzzer.">
+<style>
+:root{--bg:#fbfbf9;--ink:#1f1a17;--mut:#5b5650;--navy:#1b2a49;--red:#d62828;--org:#ee6c0b;--grn:#2f9e44;--teal:#0e9aa7;--yel:#b59a00;--amb:#d98e00}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--ink:#e9e6e0;--mut:#a7a39b;--navy:#9db4e6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{padding:20px 28px 6px}
+h1{margin:0 0 4px;font-size:24px;color:var(--navy)}
+header p{margin:0;color:var(--mut);font-size:13px}
+.wrap{overflow-x:auto;padding:8px 20px}
+svg{min-width:1500px;width:100%;height:auto;display:block}
+svg text{font-family:Arial,Helvetica,sans-serif;fill:var(--ink)}
+.w{stroke:var(--ink);fill:none;stroke-width:1.7}
+.j{fill:var(--ink)}
+.b{fill:var(--bg);stroke:var(--navy);stroke-width:2}
+.g{fill:none;stroke:var(--mut);stroke-width:1.2;stroke-dasharray:6 5}
+.gt{font-size:13px;font-weight:700;fill:var(--mut)}
+.t{font-size:12px}.s{font-size:10.5px;fill:var(--mut)}.bt{font-size:14px;font-weight:700}
+.pl{font-size:11px;font-family:Consolas,monospace}
+.tbd{fill:#fff3d6;stroke:var(--amb);stroke-width:1.8;stroke-dasharray:6 3}
+.tt{font-size:9.5px;fill:var(--amb);font-weight:700}
+.warn{font-size:11px;fill:var(--red);font-weight:700}
+.hl{stroke-width:3.2!important;font-weight:700}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding:6px 28px 28px;font-size:13px}
+.legend section{border:1px solid #b9b4ab;border-radius:8px;padding:12px 16px}
+.legend h2{margin:0 0 8px;font-size:14px;color:var(--navy)}
+.legend ul{margin:0;padding-left:18px;line-height:1.5}
+.sw{display:inline-block;width:26px;height:0;border-top:4px solid;vertical-align:middle;margin-right:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>Smart Automatic Irrigation System: Schematic Circuit Diagram</h1>
+<p>MEGATRONICALS NETWORK | Rev A | 2026-12-20 | Schematic form of smart_irrigation_iot_wiring.svg | Hover any net label or power flag to highlight every pin on that net</p>
+</header>
+<div class="wrap"><svg id="s" viewBox="0 0 1760 930" role="img" aria-label="Schematic of the smart irrigation system"></svg></div>
+<div class="legend">
+<section><h2>Legend</h2><ul>
+<li><span class="sw" style="border-color:#d62828"></span>+5 V rail (LM2596S-ADJ OUT+), flags are all the same net</li>
+<li><span class="sw" style="border-color:#ee6c0b"></span>+3V3 (ESP32 3V3 pin only: buzzer VCC, pull-up, soil VCC)</li>
+<li><span class="sw" style="border-color:#1f1a17"></span>SGND: every ground symbol is the one star-ground node (block F)</li>
+<li><span class="sw" style="border-color:#2f9e44"></span>Pennant = named signal net (same name = connected)</li>
+<li><span class="sw" style="border-color:#d98e00;border-top-style:dashed"></span>Amber dashed = UNVERIFIED, shown as TBD</li>
+</ul></section>
+<section><h2>Safety callouts</h2><ul>
+<li>Buzzer VCC on +3V3 only. 5 V would back-feed about 1 mA into GPIO27 and the buzzer could not switch off.</li>
+<li>SG90 from the 5 V LM2596S-ADJ rail only, never ESP32 3V3 or USB. Never move the servo while the pump runs.</li>
+<li>Set and measure LM2596S-ADJ V_OUT with a multimeter before connecting any load.</li>
+<li>MH-FMD vs FC-07 flag. Bench test at 3.3 V: I/O to GND, continuous tone = active, single click = passive.</li>
+</ul></section>
+<section><h2>Open verification gates (TBD)</h2><ul>
+<li>Soil AO: ESP32 ADC1 GPIO</li>
+<li>Relay IN: ESP32 GPIO and trigger polarity</li>
+<li>Fuse, BMS / protection, switch DC rating, pump PTC rating</li>
+<li>GPIO35 divider gives 2.69 V at 8.4 V: check ADC usable range</li>
+<li>Servo PWM on GPIO18 comes from the component research files: confirm on the bench</li>
+</ul></section>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg',S=document.getElementById('s');
+const C={p5:'#d62828',p3:'#ee6c0b',VSENSE:'#0e9aa7',BUZ_IO:'#2f9e44',SERVO_PWM:'#b59a00'};
+function E(t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;S.appendChild(e);return e}
+const ln=(p,c='w',n)=>E('polyline',{points:p.map(q=>q.join(',')).join(' '),class:c,'data-net':n||''});
+const tx=(x,y,t,c='t',a='start',st)=>E('text',{x,y,class:c,'text-anchor':a,style:st||''},t);
+const dt=(x,y)=>E('circle',{cx:x,cy:y,r:3.6,class:'j'});
+function gnd(x,y){ln([[x,y],[x,y+8]],'w','SGND');[[9,8],[6,12],[3,16]].forEach(([h,d])=>ln([[x-h,y+d],[x+h,y+d]],'w','SGND'))}
+function pwr(x,y,k){const t=k=='p5'?'+5V':'+3V3',c=C[k];ln([[x,y],[x,y-10]],'w',k);E('line',{x1:x-10,y1:y-10,x2:x+10,y2:y-10,stroke:c,'stroke-width':3,'data-net':k});tx(x,y-14,t,'s','middle','font-weight:700;fill:'+c)}
+function pen(x,y,d,l,net,tbd){const w=16+l.length*6.6,x1=x+d*8,x2=x+d*(8+w);E('polygon',{points:[[x,y],[x1,y-9],[x2,y-9],[x2,y+9],[x1,y+9]].map(q=>q.join(',')).join(' '),class:tbd?'tbd':'',fill:tbd?'':C[net]+'22',stroke:tbd?'':C[net],'stroke-width':1.8,'data-net':net});
+ tx(x1+d*6,y+4,l,'pl',d<0?'end':'start','font-weight:700');if(tbd)tx(x,y+22,'TBD - Not specified in source','tt',d<0?'end':'start')}
+function pin(x,y,d,type,l,net){const x2=x+d*22;ln([[x,y],[x2,y]],'w',net);
+ if(type=='g')gnd(x2,y);else if(type=='p5'||type=='p3')pwr(x2,y,type);else if(type!='w')pen(x2,y,d,l,net,type=='tbd')}
+function box(x,y,w,h,t,sub,Lp,Rp){E('rect',{x,y,width:w,height:h,class:'b',rx:4});tx(x+w/2,y+18,t,'bt','middle');if(sub)tx(x+w/2,y+33,sub,'s','middle');
+ Lp.forEach(p=>{tx(x+6,p[0]+4,p[1],'pl');pin(x,p[0],-1,p[2],p[3]||p[1],p[3])});
+ Rp.forEach(p=>{tx(x+w-6,p[0]+4,p[1],'pl','end');pin(x+w,p[0],1,p[2],p[3]||p[1],p[3])})}
+function res(x,y1,y2,l,r){E('rect',{x:x-6,y:y1,width:12,height:y2-y1,class:'b',rx:2,style:'stroke-width:1.6'});tx(x+r,(y1+y2)/2+4,l,'t','start')}
+const X=1220;
+[[20,60,640,480,'A. POWER INPUT AND REGULATION'],[690,60,430,640,'C. LOGIC CORE'],[1160,60,580,780,'D/E. SENSING, ACTUATORS AND SWITCHING'],[20,560,640,350,'F. STAR-GROUND NODE'],[690,720,430,190,'OPTIONAL BRANCH (NOT FITTED)']].forEach(g=>{E('rect',{x:g[0],y:g[1],width:g[2],height:g[3],class:'g',rx:8});tx(g[0]+12,g[1]+20,g[4],'gt')});
+// A: power chain
+E('rect',{x:40,y:100,width:120,height:100,class:'b',rx:4});tx(100,118,'BT1','bt','middle');tx(100,134,'18650 2S1P','s','middle');tx(100,148,'7.4 V nom, 1500 mAh','s','middle');tx(100,162,'6.0 to 8.4 V','s','middle');
+tx(152,134,'+','pl','end');tx(152,184,'-','pl','end');tx(60,222,'BMS: TBD - Not specified in source','tt');
+ln([[160,130],[210,130]],'w','VBAT');ln([[160,180],[182,180]],'w','SGND');gnd(182,180);
+E('rect',{x:210,y:120,width:50,height:20,class:'tbd',rx:3});tx(235,112,'F1 fuse','s','middle');tx(235,156,'TBD','tt','middle');
+ln([[260,130],[310,130]]);E('circle',{cx:310,cy:130,r:3.5,class:'b'});ln([[310,130],[346,111]]);E('circle',{cx:350,cy:130,r:3.5,class:'b'});ln([[354,130],[430,130]],'w','VSW');
+tx(330,96,'SW1 master switch','s','middle');tx(330,84,'DC rating TBD','tt','middle');
+dt(395,130);ln([[395,130],[395,250]]);res(395,250,290,'R1 100k',12);ln([[395,290],[395,380]]);dt(395,320);res(395,320,360,'R2 47k',12);gnd(395,380);
+ln([[395,320],[470,320]],'w','VSENSE');pen(470,320,1,'GPIO35 sense','VSENSE');tx(405,402,'1.92 V at 6.0 V, 2.69 V at 8.4 V','s');
+box(430,100,160,130,'U2 LM2596S-ADJ','buck 4.5-40 V in',[[130,'IN+','w'],[200,'IN-','g']],[[130,'OUT+','p5'],[200,'OUT-','g']]);
+tx(510,252,'Set OUT = 5 V, verify with multimeter','warn','middle');tx(510,266,'BEFORE connecting any load','warn','middle');
+// C: ESP32
+box(780,150,260,520,'U1 ESP32-WROOM-32','38-pin DevKit, CH340C, AMS1117-3.3',[[190,'3V3','p3'],[250,'IO35 ADC1_CH7','sig','VSENSE'],[310,'IO27','sig','BUZ_IO'],[370,'ADC1 pin','tbd','SOIL_AO'],[430,'GPIO','tbd','RELAY_IN'],[560,'5V','p5'],[620,'GND','g']],[[250,'IO18 LEDC 50 Hz','sig','SERVO_PWM']]);
+tx(910,480,'3.3 V logic, NOT 5 V tolerant','warn','middle');tx(910,500,'Do not power USB and 5V pin together','s','middle');
+// D/E
+box(X,100,210,150,'SOIL MODULE','HW-103 / YL-38 + HL-69 probe',[[155,'VCC','p3'],[190,'AO','tbd','SOIL_AO'],[235,'GND','g']],[]);tx(X+105,244,'probe dips into soil, not water','s','middle');
+box(X,290,210,110,'M2 SG90 servo','9 g, 50 Hz, 4 h dip',[[325,'VCC 5V','p5'],[355,'PWM','sig','SERVO_PWM'],[385,'GND','g']],[]);
+box(X,440,210,150,'LS1 buzzer MH-FMD','3-pin, active-LOW',[[470,'VCC','w'],[530,'I/O','w'],[570,'GND','g']],[]);
+const R3=X-50;ln([[X-22,470],[R3,470]],'w','p3');ln([[X-22,530],[R3,530]],'w','BUZ_IO');pwr(R3,446,'p3');ln([[R3,446],[R3,490]],'w','p3');dt(R3,470);res(R3,490,520,'R3 10k',-52);ln([[R3,520],[R3,530]],'w','BUZ_IO');dt(R3,530);ln([[R3,530],[R3-4,530]],'w','BUZ_IO');pen(R3-4,530,-1,'BUZ_IO','BUZ_IO');
+tx(X+105,586,'FC-07 flag: bench test before wiring','tt','middle');
+box(X,620,210,140,'K1 relay module','Songle SRD-05VDC-SL-C',[[655,'VCC','p5'],[695,'IN','tbd','RELAY_IN'],[740,'GND','g']],[[655,'NO','w'],[695,'COM','w'],[740,'NC','w']]);
+const PX=1660;ln([[X+232,655],[PX,655],[PX,677]],'w','PUMP');ln([[X+232,695],[X+250,695]],'w','p5');E('rect',{x:X+250,y:685,width:40,height:20,class:'tbd',rx:3});tx(X+270,679,'PTC/fuse TBD','tt','middle');
+ln([[X+290,695],[X+310,695]],'w','p5');pwr(X+310,695,'p5');tx(X+236,744,'x','s');
+dt(1590,655);ln([[1590,655],[1590,692]]);E('polygon',{points:'1582,708 1598,708 1590,692',class:'b',style:'fill:var(--ink)'});ln([[1581,692],[1599,692]]);ln([[1590,708],[1590,745]]);dt(1590,745);
+tx(1582,702,'D1','t','end');tx(1582,716,'flyback, cathode to +','s','end');
+E('circle',{cx:PX,cy:705,r:28,class:'b'});tx(PX,711,'M','bt','middle');tx(PX,630,'M1 DC submersible pump','t','middle');tx(PX,644,'3-5 V, polarity sensitive','s','middle');
+ln([[1590,745],[PX,745]]);ln([[PX,733],[PX,770]]);dt(PX,745);gnd(PX,770);
+// optional 2N3904
+['2N3904 NPN level inverter, module VCC on 5 V','GPIO27 > 1 kOhm > base, emitter > SGND,','collector > module I/O, 10 kOhm pull-up to 5 V.','Firmware polarity inverts. GPIO27 never sees 5 V.'].forEach((t,i)=>tx(710,760+i*16,t,'s'));
+tx(710,840,'OPTIONAL - not fitted','warn');E('circle',{cx:1040,cy:830,r:22,class:'g'});[[[1000,830],[1032,830]],[[1032,818],[1032,842]],[[1032,826],[1050,812],[1050,790]],[[1032,834],[1050,848],[1050,872]]].forEach(p=>ln(p,'g'));tx(1000,826,'B','s','end');tx(1058,800,'C','s');tx(1058,868,'E','s');
+// F: star ground
+const cx=330,cy=745,nm=['BT1 (-) / U2 IN-','U2 OUT-','R2 47k','U1 GND','Soil GND','LS1 GND','SG90 GND','K1 GND','M1 (-) / D1 anode'];
+nm.forEach((n,i)=>{const a=(-90+i*40)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);ln([[cx,cy],[cx+105*c,cy+105*s]],'w','SGND');dt(cx+105*c,cy+105*s);tx(cx+118*c,cy+118*s+4,n,'t',c>.2?'start':c<-.2?'end':'middle')});
+E('circle',{cx,cy,r:9,class:'j','data-net':'SGND'});tx(cx,cy+26,'SGND','bt','middle');tx(40,896,'Every GND symbol is this one node. Servo, pump and relay returns do not pass through ESP32 header pins.','s');
+// net highlight
+document.querySelectorAll('[data-net]').forEach(e=>{const n=e.getAttribute('data-net');if(!n)return;e.addEventListener('mouseenter',()=>document.querySelectorAll('[data-net="'+n+'"]').forEach(x=>x.classList.add('hl')));e.addEventListener('mouseleave',()=>document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl')))});
+</script>
+</body>
+</html>
