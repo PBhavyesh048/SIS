@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Select Project Type | Smart Automatic Irrigation System</title>
+<meta name="description" content="Choose a fixed potted-plant irrigation prototype or a mobile six-wheeled irrigation rover in the MN / 4Hs digital prototype.">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23174c39'/%3E%3Cpath d='M6 26Q3 6 26 5Q27 25 6 26M5 28L21 11' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--green:#174c39;--orange:#b94e27;--black:#0a0a0a;--ink:#192c24;--paper:#f6f7f2}
+body{margin:0;background:var(--black);min-height:100svh;display:flex;flex-direction:column;color:var(--paper);font:15px/1.5 Arial,sans-serif}
+header,footer{padding:0 6%;display:grid;align-items:center;border-color:#333}
+header{height:80px;border-bottom:1px solid #303030}
+.brand{display:flex;align-items:center;font-weight:700;font-size:20px;letter-spacing:.6px;gap:10px}
+.brand span{color:var(--orange)}
+.brand svg,.arrow svg,dialog svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.75}
+.brand svg{padding:6px;width:42px;height:42px;background:var(--green);color:white;border-radius:9px;margin-right:3px}
+main{margin:auto;width:min(88%,1050px);padding:clamp(28px,5vh,64px) 0}
+h1,h2,.name{font:400 clamp(35px,4vw,56px)/1.13 Georgia,serif;letter-spacing:-.035em;margin:0}
+h1,main>p{text-align:center}
+main>p{margin:12px 0 clamp(26px,4vh,44px);color:#c9cdc8;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,2.3vw,32px)}
+button{cursor:pointer;font:inherit}
+.card{background:white;color:var(--ink);padding:0;text-align:left;display:flex;flex-direction:column;min-width:0;border:2px solid #d8dfd9;border-radius:11px;overflow:hidden}
+.art{background:var(--paper);width:100%;padding:10px 4% 0;border-bottom:1px solid #d8dfd9}
+.art svg{display:block;width:100%;height:auto;max-height:32vh;min-height:190px}
+.annotations text:first-of-type{transform:translateY(-18px)}
+.copy{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:11px 10px;padding:clamp(19px,2vw,29px)}
+.name{font-size:clamp(26px,2.45vw,35px);letter-spacing:-.03em}
+.description{grid-column:1/-1;color:#42564b;line-height:1.6}
+.arrow,dialog>svg{width:44px;height:44px;border-radius:6px;color:white;background:var(--green);padding:10px;grid-area:1/2}
+.arrow svg{width:100%;height:100%}
+.card:hover,.card:focus-visible{border-color:var(--orange)}
+.card:is(:hover,:focus-visible) .arrow,dialog button:hover{background:var(--orange)}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+.card:focus-visible{box-shadow:0 0 0 2px white}
+footer{border-top:1px solid #303030;grid-template-columns:1fr auto 1fr;gap:12px;min-height:68px;color:#c9cdc8;font-size:13px}
+footer b{font-size:16px;color:white}
+footer strong{font-size:11px;letter-spacing:1.5px;color:white}
+footer span{text-align:right}
+dialog{width:min(450px,90%);background:var(--paper);color:var(--ink);border:0;border-radius:11px;padding:32px;text-align:center}
+dialog::backdrop{background:#000b}
+dialog h2{font-size:31px;line-height:1.22;margin:14px 0 24px;text-wrap:balance}
+dialog button{width:100%;font-weight:bold;padding:14px;color:white;background:var(--green);border-radius:6px;border:0}
+@media(max-width:780px){
+ main{width:min(90%,505px)}
+ .grid{grid-template-columns:1fr;grid-auto-rows:1fr}
+ .art svg{min-height:0;max-height:none}
+ header{height:68px;padding:0 5%}.brand{font-size:17px}.brand svg{width:36px;height:36px}
+ h1{font-size:clamp(30px,7vw,39px);text-wrap:balance}
+ main>p{font-size:15px;margin:10px 0 24px}
+ footer{grid-template-columns:1fr;gap:6px;text-align:center;padding:18px 4%}
+ footer span{text-align:center}
+}
+@media(max-width:480px){
+ .copy{padding:16px;gap:9px 6px}.description{font-size:14px}
+ .name{font-size:clamp(21px,5.9vw,27px)}.arrow{width:36px;height:36px;padding:7px}
+ .art{padding:9px 0 0}.art text{font-size:15px}
+}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26C4 12 11 6 26 5C27 19 20 26 6 26Z"/><path d="M5 28L21 11M13 20L13 13M17 16L23 16"/></svg>MN <span>/</span> 4Hs</div></header>
+<main>
+<h1>Selection of Project Type</h1>
+<p>Choose the irrigation prototype you want to explore.</p>
+<div class="grid">
+<button class="card" type="button" aria-labelledby="plant" aria-describedby="plant-desc" aria-haspopup="dialog">
+<span class="art"><svg viewBox="0 0 540 320" role="img" aria-labelledby="diagramTitle">
+<title id="diagramTitle">Illustration of a potted plant with a moisture probe, electronic controller and external water tank</title>
+<defs>
+<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+<path d="M22 0H0V22" stroke="#dbe4da" stroke-width=".85" fill="none"/>
+</pattern>
+<linearGradient id="pot" x1="0" y1="0" x2="1" y2=".1">
+<stop stop-color="#b9522d"/><stop offset=".34" stop-color="#e8a080"/><stop offset=".75" stop-color="#d9774d"/><stop offset="1" stop-color="#b9512c"/>
+</linearGradient>
+<linearGradient id="tank">
+<stop stop-color="#d9e9df"/><stop offset=".5" stop-color="#f8fcf7"/><stop offset="1" stop-color="#b7d1c1"/>
+</linearGradient>
+<g id="leaf">
+<path d="M0 0C-7-35 14-57 51-60C59-28 40-3 0 0Z" fill="currentColor"/>
+<path d="M0 0Q24-37 51-60Q55-17 0 0Z" fill="#112f24" opacity=".15"/>
+<g stroke="#d5e9cc" opacity=".6" stroke-width="1.1" fill="none">
+<path d="M0 0Q20-31 47-55M12-17L11-37M23-30L24-46M12-17L34-20M24-31L42-35"/>
+</g></g></defs>
+<rect x="14" y="15" width="511" height="279" fill="url(#grid)" opacity=".75"/>
+<ellipse cx="247" cy="272" rx="199" ry="22" fill="#dce5da" opacity=".65"/>
+<ellipse cx="200" cy="274" rx="104" ry="14" fill="#bdcdbd" opacity=".5"/>
+<path d="M416 225V110Q416 88 396 88H312Q291 88 291 109V149" fill="none" stroke="#315c49" stroke-width="8" stroke-linecap="round"/>
+<path d="M416 225V110Q416 88 396 88H312Q291 88 291 109V149" fill="none" stroke="#b8d2c1" stroke-width="3" stroke-linecap="round"/>
+<path d="M352 153Q352 142 366 142H455Q469 142 469 153V247Q469 263 410 263Q352 263 352 247Z" fill="url(#tank)" stroke="#547c67" stroke-width="1.5"/>
+<path d="M356 187V246Q356 259 410 259Q465 259 465 246V187Z" fill="#8bb8a1" opacity=".68"/>
+<ellipse cx="410.5" cy="187" rx="54.5" ry="10" fill="#b8d7c6" stroke="#699983"/>
+<ellipse cx="410.5" cy="147" rx="58.5" ry="13" fill="#e6f1e8" stroke="#547c67" stroke-width="1.5"/>
+<ellipse cx="410.5" cy="147" rx="50" ry="8" fill="#a4bfae"/>
+<path d="M416 119V222" stroke="#305b46" stroke-width="7" fill="none"/>
+<path d="M416 119V222" stroke="#accab6" stroke-width="2.5" fill="none"/>
+<g stroke="#517b66" stroke-width="1.6"><path d="M365 174H377M365 187H372M365 200H377M365 213H372M365 226H377M365 239H372"/></g>
+<rect x="391" y="220" width="43" height="25" rx="5" fill="#f8faf4" stroke="#527963"/>
+<path d="M399 225V240M404 225V240M409 225V240" fill="none" stroke="#89a695" stroke-width="2"/>
+<path d="M410 220V213H422V220" fill="#f8faf4" stroke="#527963"/>
+<path d="M100 159L122 257Q127 277 200 277Q273 277 278 257L300 159Z" fill="url(#pot)" stroke="#a84829" stroke-width="1.5"/>
+<path d="M105 175Q198 218 295 175L291 190Q198 228 109 190Z" fill="#8f3c25" opacity=".18"/>
+<path d="M128 194L141 255M150 200L159 264M175 204L179 267M200 206V269M225 204L221 267M250 200L241 264M272 194L259 255" fill="none" stroke="#873b21" stroke-width="2" opacity=".22" stroke-linecap="round"/>
+<path d="M94 148V168C94 210 306 210 306 168V148Z" fill="#d9764a" stroke="#ad4c2a" stroke-width="1.5"/>
+<ellipse cx="200" cy="148" rx="106" ry="31" fill="#eda17b" stroke="#ad4c2a" stroke-width="1.5"/>
+<ellipse cx="200" cy="148" rx="95" ry="24" fill="#73533d"/>
+<path d="M109 151Q126 129 200 130Q272 130 291 151Q251 174 200 172Q143 172 109 151Z" fill="#84654b"/>
+<g fill="#b79572">
+<ellipse cx="152" cy="153" rx="5" ry="2.5"/><ellipse cx="179" cy="162" rx="3" ry="1.8"/>
+<ellipse cx="221" cy="158" rx="5" ry="2"/><ellipse cx="245" cy="145" rx="4" ry="2"/>
+<ellipse cx="129" cy="145" rx="3" ry="1.8"/><ellipse cx="205" cy="136" rx="4" ry="1.8"/>
+<ellipse cx="267" cy="153" rx="3" ry="1.8"/></g>
+<g fill="none" stroke="#28583c" stroke-width="4" stroke-linecap="round"><path d="M198 151Q207 105 186 50M199 134Q174 95 141 92M201 116Q221 76 246 63M200 137Q234 116 252 114M195 90Q174 70 169 58"/></g>
+<use href="#leaf" transform="translate(188 61) rotate(-20) scale(.84)" color="#437b50"/>
+<use href="#leaf" transform="translate(174 70) rotate(-85) scale(.94)" color="#6a965e"/>
+<use href="#leaf" transform="translate(148 95) rotate(-108) scale(.98)" color="#2b6645"/>
+<use href="#leaf" transform="translate(245 65) rotate(20) scale(.93)" color="#346d47"/>
+<use href="#leaf" transform="translate(215 100) rotate(3) scale(.8)" color="#65935e"/>
+<use href="#leaf" transform="translate(242 117) rotate(53) scale(.84)" color="#255e40"/>
+<use href="#leaf" transform="translate(184 119) rotate(-55) scale(.74)" color="#538954"/>
+<path d="M106 175V120H139" stroke="#355b47" stroke-width="6" fill="none" stroke-linejoin="round"/>
+<rect x="92" y="110" width="32" height="28" rx="3" fill="#335b49" stroke="#193e30"/>
+<circle cx="108" cy="117" r="7" fill="#f1f1e7" stroke="#1d4533"/>
+<path d="M108 117H145" stroke="#f5f2e6" stroke-width="5" stroke-linecap="round"/>
+<rect x="136" y="113" width="18" height="15" rx="2" fill="#367957" stroke="#214d36"/>
+<path d="M140 128V147M150 128V147" stroke="#d7d9c9" stroke-width="4" stroke-linecap="round"/>
+<path d="M140 128V146M150 128V146" stroke="#4c6955" stroke-width="1"/>
+<path d="M93 135Q75 145 88 176" stroke="#224a35" stroke-width="2" fill="none"/>
+<path d="M73 173L142 173L155 164L86 164Z" fill="#dbe4d9" stroke="#6c8a76"/>
+<path d="M142 173L155 164V217L142 226Z" fill="#b7cdbd" stroke="#6c8a76"/>
+<rect x="73" y="173" width="69" height="53" rx="4" fill="#f8f9f3" stroke="#6c8a76" stroke-width="1.5"/>
+<rect x="82" y="183" width="36" height="23" rx="3" fill="#214e39"/>
+<path d="M88 196H94L98 190L103 199L108 194H113" stroke="#c8e4cc" stroke-width="1.5" fill="none"/>
+<circle cx="130" cy="188" r="3.5" fill="#b94e27"/>
+<path d="M84 215H128" stroke="#a4b9a9" stroke-width="2" stroke-dasharray="3 3"/>
+<path d="M291 151Q286 159 291 162Q296 159 291 151" fill="#4d9070"/>
+<g class="annotations" fill="#355947" font-family="Arial,sans-serif" font-size="11.8">
+<g stroke="#6d8c77" stroke-width="1.1" fill="none" stroke-linecap="round">
+<path d="M106 115L71 78H18"/><path d="M76 205H36V241"/><path d="M446 171L481 126H523"/></g>
+<g fill="#b94e27"><circle cx="106" cy="115" r="3"/><circle cx="76" cy="205" r="3"/><circle cx="446" cy="171" r="3"/></g>
+<text x="18" y="70">SG90 servo</text><text x="15" y="256">Controller</text><text x="523" y="117" text-anchor="end">Water tank</text></g></svg>
+</span>
+<span class="copy">
+<span class="name" id="plant">Static Prototype</span>
+<span class="description" id="plant-desc">A fixed system checks soil moisture on a schedule and automatically waters the potted plant when the soil is dry.</span>
+<span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></svg></span>
+</span>
+</button>
+<button class="card" type="button" aria-labelledby="rover" aria-describedby="rover-desc" aria-haspopup="dialog">
+<span class="art"><svg viewBox="0 0 540 320" role="img" aria-labelledby="roverTitle">
+<title id="roverTitle">Six-wheeled irrigation rover with a jointed robotic arm, camera and onboard water tank</title>
+<defs>
+<linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#53625c"/><stop offset=".6" stop-color="#202925"/><stop offset="1" stop-color="#101613"/></linearGradient>
+<linearGradient id="paint" x2="0" y2="1"><stop stop-color="#477862"/><stop offset="1" stop-color="#174c39"/></linearGradient>
+<g id="tire" transform="scale(.87 1)">
+<circle r="40" cx="24" cy="-6" fill="#17251f"/>
+<path d="M0-40 24-46A40 40 0 0 1 24 34L0 40Z" fill="url(#rubber)"/>
+<path d="M0-39 25-45M13-37 38-43M24-31 49-37M32-23 57-29M37-13 62-19M39-2 64-8M38 9 63 3M34 20 59 14M27 29 52 23M17 36 42 30" stroke="#16251e" stroke-width="5"/>
+<circle r="40" fill="#25352e" stroke="#16211c" stroke-width="3" stroke-dasharray="8 3"/>
+<circle r="32" fill="url(#rubber)" stroke="#55635d"/>
+<circle r="24" fill="#d8e2d9" stroke="#111b16" stroke-width="3"/>
+<circle r="18" fill="#829889" stroke="#f6f7f2" stroke-width="2"/>
+<circle r="14" fill="#243b30" stroke="#263e33" stroke-dasharray="4 10" stroke-width="5"/>
+<circle r="9" fill="url(#pot)" stroke="#102e22"/><circle r="3" fill="#f2f2e8"/>
+</g>
+<g id="pivot"><circle r="15" fill="url(#paint)" stroke="#152e24" stroke-width="2"/><circle r="10" fill="#ecede3" stroke="#112c20"/><circle r="5" fill="#526b60"/><path d="M-2 2 2-2" stroke="white"/></g>
+</defs>
+<rect x="14" y="15" width="511" height="279" fill="url(#grid)" opacity=".75"/>
+<ellipse cx="278" cy="251" rx="197" ry="32" fill="#dce5da" transform="rotate(-6 278 251)"/>
+<g transform="translate(0 -5)" stroke-linejoin="round">
+<use href="#tire" x="195" y="184"/><use href="#tire" x="303" y="172"/><use href="#tire" x="411" y="160"/>
+<path d="M98 171 368 145V196L98 224Z" fill="url(#paint)" stroke="#193e2d" stroke-width="2"/>
+<path d="M368 145 443 117V168L368 196Z" fill="#1c412f" stroke="#152d22" stroke-width="2"/>
+<path d="M98 171 173 143 443 117 368 145Z" fill="#e6eee4" stroke="#345945" stroke-width="2"/>
+<path d="M100 178 367 152 441 124" stroke="#d9764a" fill="none" stroke-width="6"/>
+<path d="M135 251 178 199 245 239 286 189 351 228" stroke="#182b22" fill="none" stroke-width="17"/>
+<path d="M135 251 178 199 245 239 286 189 351 228" stroke="#93ab9c" fill="none" stroke-width="9"/>
+<use href="#pivot" x="178" y="199"/><use href="#pivot" x="286" y="189"/>
+<path d="M204 180 262 174M204 186 262 180M204 192 262 186" stroke="#112d21" stroke-width="3"/>
+<use href="#tire" x="125" y="250"/><use href="#tire" x="233" y="239"/><use href="#tire" x="341" y="228"/>
+<!-- Onboard reservoir and water line -->
+<g stroke="#446854" stroke-width="1.6">
+<path d="M151 102V146Q151 168 240 153L260 142V95Z" fill="url(#tank)"/>
+<path d="M154 120V145Q155 165 239 150L257 140V111Z" fill="#8bb8a1" stroke="none"/>
+<ellipse cx="205" cy="116" rx="51" ry="11" fill="#b6d6c5" transform="rotate(-5 205 116)"/>
+<ellipse cx="205" cy="99" rx="55" ry="13" fill="#edf5eb" transform="rotate(-5 205 99)"/>
+<rect x="186" y="86" width="33" height="11" rx="4" fill="#204d39"/><ellipse cx="202" cy="86" rx="16" ry="4" fill="#62826f"/>
+<path d="M165 109V154M234 108V153" stroke="#345846" stroke-width="7"/>
+<path d="M180 119H195M180 127H189M180 135H195M180 143H189"/>
+</g>
+<path d="M248 119Q273 119 274 98L297 49Q300 27 328 39L394 70Q408 72 418 98" fill="none" stroke="#293d32" stroke-width="5"/>
+<!-- Swing base, arm and end effector -->
+<ellipse cx="306" cy="136" rx="39" ry="10" fill="#183a29"/>
+<rect x="274" y="122" width="64" height="14" fill="#3e6c54"/>
+<ellipse cx="306" cy="122" rx="32" ry="8" fill="#abc0b0" stroke="#244334"/>
+<path d="M303 121 278 53 374 73" fill="none" stroke="#523e30" stroke-width="24"/>
+<path d="M303 121 278 53 374 73" fill="none" stroke="#d9764a" stroke-width="20"/>
+<path d="M300 111 280 57 367 76" fill="none" stroke="#f2ad84" stroke-width="4"/>
+<path d="M374 73 410 93" stroke="#183a29" stroke-width="15"/>
+<path d="M374 73 410 93" stroke="#c4d1c6" stroke-width="8"/>
+<use href="#pivot" x="303" y="121"/><use href="#pivot" x="278" y="53"/><use href="#pivot" transform="translate(374 73) scale(.83)"/>
+<path d="M410 93 424 98 438 87 450 94M424 98 429 114 442 117" fill="none" stroke="#21392c" stroke-width="6"/>
+<circle cx="416" cy="95" r="7" fill="#d9764a" stroke="#21392c" stroke-width="2"/>
+<!-- Forward camera -->
+<path d="M380 160 427 143V166L380 184Z" fill="#dae4d9" stroke="#142a1e" stroke-width="2"/>
+<ellipse cx="404" cy="163" rx="10" ry="13" fill="#26352c" stroke="#789582" stroke-width="2"/>
+<ellipse cx="405" cy="162" rx="6" ry="8" fill="#101715"/><circle cx="407" cy="159" r="2.5" fill="white"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="11.8" fill="#355947">
+<path d="M166 105 118 61H25M324 57 355 28H463M421 157 465 196H519" stroke="#6d8c77" stroke-width="1.1" fill="none"/>
+<g fill="#b94e27"><circle cx="166" cy="105" r="3"/><circle cx="324" cy="57" r="3"/><circle cx="421" cy="157" r="3"/></g>
+<text x="25" y="53">Water tank</text><text x="463" y="21" text-anchor="end">Robotic arm</text><text x="519" y="212" text-anchor="end">Camera</text></g></svg>
+</span>
+<span class="copy">
+<span class="name" id="rover">Non-Static Prototype</span>
+<span class="description" id="rover-desc">A six-wheeled rover carries the electronics, water tank and pump on its chassis to water plants across a field.</span>
+<span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></svg></span>
+</span>
+</button>
+</div>
+</main>
+<footer><b>MN</b><strong>CREATED BY BHAVYESH PATEL</strong><span>GTU Design Thinking · Group G12</span></footer>
+<dialog aria-labelledby="selection">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+<h2 id="selection"></h2>
+<form method="dialog"><button autofocus>Back to selection</button></form>
+</dialog>
+<script>
+const dialog = document.querySelector('dialog');
+const selection = document.getElementById('selection');
+for (const card of document.querySelectorAll('.card')) {
+  card.addEventListener('click', () => {
+    selection.textContent = card.querySelector('.name').textContent + ' selected';
+    dialog.showModal();
+  });
+}
+</script>
+</body>
+</html>
